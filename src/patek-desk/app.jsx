@@ -115,10 +115,24 @@ const STORE_KEY = 'PATEK_DESK_V2';
 // account's saved list does not have yet are slipped in (after the same
 // neighbour as in SEED, else at the end), so Jhonny and Robin get the new
 // pieces without losing a market price, an edit or a piece of their own.
-// Matched by reference; nothing already saved is touched.
+// Matched by reference; nothing already saved is touched — except that a
+// saved piece gains the name / edition / run of its SEED twin where it has
+// none yet (a field the user cleared is '' or 0, not missing, and stays so).
+const SEED_EXTRAS = ['name', 'edition', 'pieces'];
 function withNewSeedRefs(saved) {
   const key = w => String(w.ref || '').trim().toUpperCase();
   const have = new Set(saved.map(key));
+  const seedOf = new Map(SEED.watches.filter(w => SEED_EXTRAS.some(f => w[f] != null)).map(w => [key(w), w]));
+  let changed = false;
+  saved = saved.map(w => {
+    const s = seedOf.get(key(w));
+    if (!s) return w;
+    const add = {};
+    for (const f of SEED_EXTRAS) if (w[f] === undefined && s[f] != null) add[f] = s[f];
+    if (!Object.keys(add).length) return w;
+    changed = true;
+    return { ...w, ...add };
+  });
   if (!SEED.watches.some(w => !have.has(key(w)))) return saved;
   const out = [...saved];
   SEED.watches.forEach((w, i) => {
@@ -138,9 +152,13 @@ const SEED = {
   //   market data in the source sheet) for the user to fill per deal.
   // This SEED is the default for any account with no saved data, so the
   // catalogue appears on first load from any PC.
+  // The seven limited editions of the WATCH ART Grand Exhibition Milano 2026
+  // (prices as on patek.com for Italy, 4 Dec 2026 — the same as the QC sheet)
+  // also carry their name, `edition` and the size of the run (`pieces`); the
+  // Desk shows those as a "New · Milano 2026" tag.
   watches: [
     { id: 'w_5167A001', ref: "5167A-001", model: "Aquanaut", market: 0, marketCur: 'EUR', list: { IT: 25899, UK: 22000, CH: 21800, DE: 25262, ES: 25686 } },
-    { id: 'w_5167A014', ref: "5167A-014", model: "Aquanaut", market: 0, marketCur: 'EUR', list: { IT: 41580, UK: 35330, CH: 35000, DE: 40557, ES: 41239 } },
+    { id: 'w_5167A014', ref: "5167A-014", model: "Aquanaut", name: "Aquanaut Date, Sweep Seconds", edition: 'Milano 2026', pieces: 250, market: 0, marketCur: 'EUR', list: { IT: 41580, UK: 35330, CH: 35000, DE: 40557, ES: 41239 } },
     { id: 'w_5167R001', ref: "5167R-001", model: "Aquanaut", market: 0, marketCur: 'EUR', list: { IT: 50846, UK: 43200, CH: 42800, DE: 49596, ES: 50429 } },
     { id: 'w_5164G001', ref: "5164G-001", model: "Aquanaut", market: 0, marketCur: 'EUR', list: { IT: 68072, UK: 57830, CH: 57300, DE: 66398, ES: 67514 } },
     { id: 'w_5164R001', ref: "5164R-001", model: "Aquanaut", market: 0, marketCur: 'EUR', list: { IT: 68072, UK: 57830, CH: 57300, DE: 66398, ES: 67514 } },
@@ -244,7 +262,7 @@ const SEED = {
     { id: 'w_6196P001', ref: "6196P-001", model: "Calatrava", market: 0, marketCur: 'EUR', list: { IT: 49421, UK: 41990, CH: 41600, DE: 48205, ES: 49016 } },
     { id: 'w_720050G001', ref: "7200/50G-001", model: "Calatrava", market: 0, marketCur: 'EUR', list: { IT: 35759, UK: 30380, CH: 30100, DE: 34880, ES: 35466 } },
     { id: 'w_720050G012', ref: "7200/50G-012", model: "Calatrava", market: 0, marketCur: 'EUR', list: { IT: 35759, UK: 30380, CH: 30100, DE: 34880, ES: 35466 } },
-    { id: 'w_7007G010', ref: "7007G-010", model: "Calatrava", market: 0, marketCur: 'EUR', list: { IT: 45144, UK: 38350, CH: 38000, DE: 44034, ES: 44774 } },
+    { id: 'w_7007G010', ref: "7007G-010", model: "Calatrava", name: "Calatrava Date, Sweep Seconds", edition: 'Milano 2026', pieces: 200, market: 0, marketCur: 'EUR', list: { IT: 45144, UK: 38350, CH: 38000, DE: 44034, ES: 44774 } },
     { id: 'w_5328G001', ref: "5328G-001", model: "Complications", market: 0, marketCur: 'EUR', list: { IT: 74131, UK: 62980, CH: 62400, DE: 72308, ES: 73523 } },
     { id: 'w_5212A001', ref: "5212A-001", model: "Complications", market: 0, marketCur: 'EUR', list: { IT: 40986, UK: 34820, CH: 34500, DE: 39978, ES: 40650 } },
     { id: 'w_5205G013', ref: "5205G-013", model: "Complications", market: 0, marketCur: 'EUR', list: { IT: 63914, UK: 54300, CH: 53800, DE: 62342, ES: 63390 } },
@@ -306,7 +324,7 @@ const SEED = {
     { id: 'w_7040250G001', ref: "7040/250G-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 579261, UK: 492070, CH: 487600, DE: 565017, ES: 574513 } },
     { id: 'w_5178G012', ref: "5178G-012", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 553126, UK: 469870, CH: 465600, DE: 539524, ES: 548592 } },
     { id: 'w_7047G001', ref: "7047G-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 528653, UK: 449080, CH: 445000, DE: 515654, ES: 524320 } },
-    { id: 'w_7047G010', ref: "7047G-010", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 653392, UK: 555050, CH: 550000, DE: 637325, ES: 648036 } },
+    { id: 'w_7047G010', ref: "7047G-010", model: "Grand Complications", name: "Minute Repeater (Calatrava case)", edition: 'Milano 2026', pieces: 5, market: 0, marketCur: 'EUR', list: { IT: 653392, UK: 555050, CH: 550000, DE: 637325, ES: 648036 } },
     { id: 'w_5303R001', ref: "5303R-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 836222, UK: 710360, CH: 703900, DE: 815659, ES: 829368 } },
     { id: 'w_5304301R001', ref: "5304/301R-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 993987, UK: 844370, CH: 836700, DE: 969544, ES: 985839 } },
     { id: 'w_5308G001', ref: "5308G-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 1297279, UK: 1102010, CH: 1092000, DE: 1265379, ES: 1286645 } },
@@ -315,16 +333,16 @@ const SEED = {
     { id: 'w_5374300P001', ref: "5374/300P-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 1254036, UK: 1065280, CH: 1055600, DE: 1223199, ES: 1243757 } },
     { id: 'w_5374400P001', ref: "5374/400P-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 4276742, UK: 3633000, CH: 3600000, DE: 4171577, ES: 4241687 } },
     { id: 'w_5531G001', ref: "5531G-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 763161, UK: 648290, CH: 642400, DE: 744395, ES: 756906 } },
-    { id: 'w_5531G012', ref: "5531G-012", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 807830, UK: 686240, CH: 680000, DE: 787965, ES: 801208 } },
-    { id: 'w_5531G013', ref: "5531G-013", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 807830, UK: 686240, CH: 680000, DE: 787965, ES: 801208 } },
+    { id: 'w_5531G012', ref: "5531G-012", model: "Grand Complications", name: "World Time Minute Repeater – Milan by day", edition: 'Milano 2026', pieces: 5, market: 0, marketCur: 'EUR', list: { IT: 807830, UK: 686240, CH: 680000, DE: 787965, ES: 801208 } },
+    { id: 'w_5531G013', ref: "5531G-013", model: "Grand Complications", name: "World Time Minute Repeater – Milan by night", edition: 'Milano 2026', pieces: 5, market: 0, marketCur: 'EUR', list: { IT: 807830, UK: 686240, CH: 680000, DE: 787965, ES: 801208 } },
     { id: 'w_6002R001', ref: "6002R-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 1924179, UK: 1634560, CH: 1619700, DE: 1876863, ES: 1908406 } },
     { id: 'w_6301P001', ref: "6301P-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 1524659, UK: 1295170, CH: 1283400, DE: 1487167, ES: 1512162 } },
     { id: 'w_6300GR001', ref: "6300GR-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 3310674, UK: 2812360, CH: 2786800, DE: 3229265, ES: 3283537 } },
     { id: 'w_6300400G001', ref: "6300/400G-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 4679232, UK: 3974910, CH: 3938800, DE: 4564169, ES: 4640878 } },
     { id: 'w_6300401G001', ref: "6300/401G-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 4809673, UK: 4085720, CH: 4048600, DE: 4691402, ES: 4770249 } },
     { id: 'w_6300403G001', ref: "6300/403G-001", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 5206221, UK: 4422580, CH: 4382400, DE: 5078199, ES: 5163548 } },
-    { id: 'w_5978P010', ref: "5978P-010", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 320756, UK: 272480, CH: 270000, DE: 312869, ES: 318127 } },
-    { id: 'w_7147G010', ref: "7147G-010", model: "Grand Complications", market: 0, marketCur: 'EUR', list: { IT: 130679, UK: 111010, CH: 110000, DE: 127465, ES: 129608 } },
+    { id: 'w_5978P010', ref: "5978P-010", model: "Grand Complications", name: "Chronograph with Instantaneous Perpetual Calendar", edition: 'Milano 2026', pieces: 120, market: 0, marketCur: 'EUR', list: { IT: 320756, UK: 272480, CH: 270000, DE: 312869, ES: 318127 } },
+    { id: 'w_7147G010', ref: "7147G-010", model: "Grand Complications", name: "Perpetual Calendar (Calatrava case)", edition: 'Milano 2026', pieces: 100, market: 0, marketCur: 'EUR', list: { IT: 130679, UK: 111010, CH: 110000, DE: 127465, ES: 129608 } },
     { id: 'w_973J001', ref: "973J-001", model: "Pocket Watch", market: 0, marketCur: 'EUR', list: { IT: 50133, UK: 42590, CH: 42200, DE: 48901, ES: 49722 } },
     { id: 'w_980G010', ref: "980G-010", model: "Pocket Watch", market: 0, marketCur: 'EUR', list: { IT: 65102, UK: 55310, CH: 54800, DE: 63501, ES: 64568 } },
     { id: 'w_980J011', ref: "980J-011", model: "Pocket Watch", market: 0, marketCur: 'EUR', list: { IT: 60825, UK: 51670, CH: 51200, DE: 59330, ES: 60327 } },
@@ -340,6 +358,21 @@ const fmtCur = (n, cur) => (cur === 'CHF' ? 'CHF ' : SYM[cur]) + Math.round(n ||
 const parseNum = (s) => parseInt(String(s).replace(/[^0-9]/g, ''), 10) || 0;
 const uid = () => 'w' + Math.random().toString(36).slice(2, 9);
 const toEur = (amount, cur, fx) => (amount || 0) * (fx[cur] ?? 1);
+
+// What a search box looks through: reference, family, name and edition
+const searchText = (w) => [w.ref, w.model, w.name, w.edition].filter(Boolean).join(' ').toLowerCase();
+
+// "New · Milano 2026 · 120 pcs" on a limited-edition piece
+function EditionTag({ w, small }) {
+  if (!w?.edition) return null;
+  return (
+    <span title={w.pieces ? `Limited edition of ${w.pieces} pieces` : 'Limited edition'}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: small ? 9 : 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em',
+                   padding: small ? '2px 7px' : '3px 9px', borderRadius: 999, background: '#FFC2331f', border: '1px solid #FFC23355', color: '#FFC233', whiteSpace: 'nowrap' }}>
+      New · {w.edition}{w.pieces ? ` · ${w.pieces} pcs` : ''}
+    </span>
+  );
+}
 
 function bestListEur(w, fx) {
   let best = null, code = null, native = 0;
@@ -566,7 +599,7 @@ function PatekDesk() {
   const importJSON = (e) => {
     const f = e.target.files?.[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); if (d.watches) setWatches(d.watches); if (d.fx) setFx({ ...DEFAULT_FX, ...d.fx }); } catch {} };
+    r.onload = () => { try { const d = JSON.parse(r.result); if (d.watches) setWatches(withNewSeedRefs(d.watches)); if (d.fx) setFx({ ...DEFAULT_FX, ...d.fx }); } catch {} };
     r.readAsText(f);
   };
 
@@ -746,7 +779,8 @@ function PatekDesk() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flex: 1, minWidth: 0, flexWrap: 'wrap' }}>
                       <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '0.01em' }}>{r.w.ref || '—'}</span>
-                      <span style={{ fontSize: 12.5, color: C.mut }}>{r.w.model}</span>
+                      <span style={{ fontSize: 12.5, color: C.mut }}>{r.w.name ? <><span style={{ color: C.cream }}>{r.w.name}</span> · {r.w.model}</> : r.w.model}</span>
+                      <EditionTag w={r.w} />
                     </div>
                     <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', padding: '4px 11px', borderRadius: 999, background: `${toneColor}1f`, border: `1px solid ${toneColor}55`, color: toneColor }}>
                       {toneLabel}
@@ -791,9 +825,9 @@ function PatekDesk() {
                         <div style={{ fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: C.dim, marginBottom: 4, fontWeight: 600 }}>market</div>
                         <div style={{ fontSize: 15, fontWeight: 700, color: r.marketEur > 0 ? C.cream : C.dim, fontVariantNumeric: 'tabular-nums' }}>{eur(r.marketEur)}</div>
                         {r.marketEur > 0
-                          ? <button onClick={() => setMarketEdit({ wid: r.w.id, ref: r.w.ref, model: r.w.model, value: String(Math.round(r.w.market || 0)) })}
+                          ? <button onClick={() => setMarketEdit({ wid: r.w.id, ref: r.w.ref, model: r.w.name || r.w.model, value: String(Math.round(r.w.market || 0)) })}
                                     style={{ marginTop: 3, background: 'transparent', border: 'none', color: C.gold, fontSize: 10, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>edit market</button>
-                          : <button onClick={() => setMarketEdit({ wid: r.w.id, ref: r.w.ref, model: r.w.model, value: '' })}
+                          : <button onClick={() => setMarketEdit({ wid: r.w.id, ref: r.w.ref, model: r.w.name || r.w.model, value: '' })}
                                     style={{ marginTop: 3, color: C.amber, fontSize: 10, cursor: 'pointer', padding: '2px 7px', background: C.amber + '1a', border: '1px solid ' + C.amber + '55', borderRadius: 999, whiteSpace: 'nowrap' }}>set price</button>}
                       </div>
                     </div>
@@ -813,19 +847,31 @@ function PatekDesk() {
         {tab === 'lib' && (() => {
           const q = libSearch.trim().toLowerCase();
           const filtered = q
-            ? watches.filter(w => ((w.ref || '') + ' ' + (w.model || '')).toLowerCase().includes(q))
+            ? watches.filter(w => searchText(w).includes(q))
             : watches;
+          // One chip per edition in the list: click to see just those pieces
+          const editions = [...new Set(watches.map(w => w.edition).filter(Boolean))];
           return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <div style={{ fontSize: 14, color: C.mut }}>
                 {q ? `${filtered.length} of ${watches.length} references` : `${watches.length} references`} · list prices in native currency · market price your choice
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                {editions.map(ed => {
+                  const on = q === ed.toLowerCase();
+                  return (
+                    <button key={ed} onClick={() => setLibSearch(on ? '' : ed)} title={on ? 'Show every reference' : `Show only the ${ed} pieces`}
+                            style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '7px 12px', borderRadius: 999, cursor: 'pointer',
+                                     background: on ? '#FFC23333' : '#FFC23314', border: `1px solid ${on ? C.amber : '#FFC23355'}`, color: C.amber, whiteSpace: 'nowrap' }}>
+                      New · {ed} · {watches.filter(w => w.edition === ed).length}
+                    </button>
+                  );
+                })}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#070A0F', border: `1px solid ${C.line}`, borderRadius: 9, padding: '6px 11px', minWidth: 240 }}>
                   <Search size={14} style={{ color: C.mut, flexShrink: 0 }} />
                   <input value={libSearch} onChange={e => setLibSearch(e.target.value)}
-                         placeholder="Search reference or model…"
+                         placeholder="Search reference, model or name…"
                          style={{ background: 'transparent', border: 'none', outline: 'none', color: C.cream, fontSize: 13, flex: 1, width: 140 }} />
                   {libSearch && <button onClick={() => setLibSearch('')} title="Clear" style={{ background: 'transparent', border: 'none', color: C.mut, cursor: 'pointer', padding: 0, display: 'flex' }}><X size={14}/></button>}
                 </div>
@@ -841,15 +887,20 @@ function PatekDesk() {
               const b = bestListEur(w, fx);
               const mEur = toEur(w.market || 0, w.marketCur || 'EUR', fx);
               return (
-                <div key={w.id} style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}>
+                <div key={w.id} style={{ background: C.panel, border: `1px solid ${w.edition ? '#FFC23340' : C.line}`, borderRadius: 12, padding: 14 }}>
+                  {w.edition && <div style={{ marginBottom: 10 }}><EditionTag w={w} /></div>}
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 12 }}>
                     <div style={{ width: 150 }}>
                       <div style={{ fontSize: 10, color: C.dim, marginBottom: 3 }}>reference</div>
                       <input className="pk-in" value={w.ref} placeholder="5968A-001" onChange={e => updWatch(w.id, { ref: e.target.value })} />
                     </div>
-                    <div style={{ flex: 1, minWidth: 160 }}>
+                    <div style={{ flex: 1, minWidth: 140 }}>
                       <div style={{ fontSize: 10, color: C.dim, marginBottom: 3 }}>model</div>
                       <input className="pk-in" value={w.model} placeholder="Aquanaut Chrono…" onChange={e => updWatch(w.id, { model: e.target.value })} />
+                    </div>
+                    <div style={{ flex: 1.6, minWidth: 200 }}>
+                      <div style={{ fontSize: 10, color: C.dim, marginBottom: 3 }}>name</div>
+                      <input className="pk-in" value={w.name || ''} placeholder="Perpetual Calendar…" onChange={e => updWatch(w.id, { name: e.target.value })} />
                     </div>
                     <div style={{ width: 180 }}>
                       <div style={{ fontSize: 10, color: C.gold, marginBottom: 3 }}>market price</div>
@@ -1009,7 +1060,7 @@ function AddPiece({ C, watches, fx, onAdd }) {
     const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
     document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h);
   }, []);
-  const filtered = watches.filter(w => (w.ref + ' ' + w.model).toLowerCase().includes(q.toLowerCase()));
+  const filtered = watches.filter(w => searchText(w).includes(q.toLowerCase()));
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button className="pk-btn" onClick={() => setOpen(o => !o)} style={{ padding: '10px 16px' }}><Plus size={15}/> Add piece to deal <ChevronDown size={14}/></button>
@@ -1017,7 +1068,7 @@ function AddPiece({ C, watches, fx, onAdd }) {
         <div style={{ position: 'absolute', top: '110%', left: 0, zIndex: 30, width: 380, maxWidth: '90vw', background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 10, boxShadow: '0 12px 40px rgba(0,0,0,0.5)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#070A0F', border: `1px solid ${C.line}`, borderRadius: 8, padding: '6px 10px', marginBottom: 8 }}>
             <Search size={14} style={{ color: C.mut }} />
-            <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="search ref or model" style={{ background: 'transparent', border: 'none', outline: 'none', color: C.cream, fontSize: 13, flex: 1 }} />
+            <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="search ref, model or name" style={{ background: 'transparent', border: 'none', outline: 'none', color: C.cream, fontSize: 13, flex: 1 }} />
           </div>
           <div style={{ maxHeight: 260, overflowY: 'auto' }}>
             {filtered.length === 0 && <div style={{ padding: 14, fontSize: 13, color: C.dim, textAlign: 'center' }}>no pieces — add one in Price list</div>}
@@ -1026,9 +1077,9 @@ function AddPiece({ C, watches, fx, onAdd }) {
               return (
                 <div key={w.id} onClick={() => { onAdd(w.id); setOpen(false); setQ(''); }} style={{ padding: '9px 10px', borderRadius: 8, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                      onMouseEnter={e => e.currentTarget.style.background = '#1A2230'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>{w.ref || '—'}</div>
-                    <div style={{ fontSize: 11, color: C.mut }}>{w.model}</div>
+                  <div style={{ minWidth: 0, paddingRight: 10 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>{w.ref || '—'} <EditionTag w={w} small /></div>
+                    <div style={{ fontSize: 11, color: C.mut }}>{w.name ? `${w.name} · ${w.model}` : w.model}</div>
                   </div>
                   <div style={{ fontSize: 11, color: C.dim, textAlign: 'right' }}>
                     {b.eur ? <>best {eur(b.eur)}<br/>{COUNTRIES.find(c=>c.code===b.code)?.flag} {b.code} · {b.cur}</> : 'no list'}
